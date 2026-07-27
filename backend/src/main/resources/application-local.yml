@@ -1,0 +1,89 @@
+# ─────────────────────────────────────────────────────────────────
+#  LOCAL profile — zero external dependencies (no Docker needed)
+#  Uses: H2 in-memory DB, Caffeine-only cache, console mail
+# ─────────────────────────────────────────────────────────────────
+
+spring:
+
+  # ── H2 in-memory database (auto-created, auto-destroyed on shutdown) ──
+  datasource:
+    url: jdbc:h2:mem:jansamadhandb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  # ── H2 Web Console (browse at http://localhost:8080/h2-console) ──
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  # ── JPA — auto-create all tables on startup from entity classes ──
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+  # ── Cache — Caffeine only (no Redis needed) ──
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=600s
+
+  # ── Disable Redis auto-configuration ──
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+  # ── Mail — log to console, no SMTP server needed ──
+  mail:
+    host: localhost
+    port: 25
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+# ── App config ──
+app:
+  jwt:
+    secret: localDevSecretKeyThatIsAtLeast32CharactersLongForHS256
+    expiration-ms: 900000       # 15 min
+    refresh-expiration-ms: 604800000  # 7 days
+
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:5173
+
+  file:
+    upload-dir: ./uploads
+
+  sla:
+    check-interval-ms: 300000   # 5 min
+    thresholds:
+      LOW: 72
+      MEDIUM: 48
+      HIGH: 24
+      EMERGENCY: 6
+
+# ── Swagger always enabled locally ──
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+# ── Verbose logging locally ──
+logging:
+  level:
+    com.jansamadhan: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG

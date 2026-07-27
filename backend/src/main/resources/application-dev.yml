@@ -1,0 +1,18 @@
+# Development profile overrides
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  # Dev email — just log to console, don't actually send
+  mail:
+    host: localhost
+    port: 1025
+
+logging:
+  level:
+    com.jansamadhan: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

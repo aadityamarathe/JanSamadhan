@@ -1,0 +1,13 @@
+.env
+*.env.local
+target/
+uploads/
+*.class
+*.jar
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+node_modules/

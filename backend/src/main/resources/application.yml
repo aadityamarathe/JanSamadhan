@@ -1,0 +1,119 @@
+spring:
+  application:
+    name: JanSamadhan
+
+  # ─── Database ───
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/jansamadhan}
+    username: ${DB_USERNAME:jansamadhan}
+    password: ${DB_PASSWORD:jansamadhan}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 600000
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 16
+        "[globally_quoted_identifiers]": true
+
+  # ─── Redis ───
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5000ms
+
+  # ─── Email ───
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+
+  # ─── File Upload ───
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 25MB
+      enabled: true
+
+  # ─── Thymeleaf (email templates) ───
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    cache: true
+
+# ─── Server ───
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+# ─── App Custom Config ───
+app:
+  jwt:
+    secret: ${JWT_SECRET:myDefaultDevSecretKeyThatShouldBeAtLeast256BitsLongForHS256Algorithm}
+    access-token-expiry-ms: 900000       # 15 minutes
+    refresh-token-expiry-ms: 604800000   # 7 days
+
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+
+  file:
+    upload-dir: ${FILE_UPLOAD_DIR:./uploads}
+    max-file-size: 5242880          # 5MB in bytes
+    allowed-types: image/jpeg,image/png,image/webp,application/pdf
+    max-files-per-complaint: 5
+
+  sla:
+    default-hours: 72               # 3 days default SLA
+    high-priority-hours: 24
+    emergency-hours: 6
+    check-interval-ms: 3600000      # check every hour
+
+  tracking-code:
+    prefix: JS
+    year-format: yyyy
+
+# ─── Springdoc / Swagger ───
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+
+# ─── Logging ───
+logging:
+  level:
+    root: INFO
+    com.jansamadhan: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
